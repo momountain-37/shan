@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>허수판독기 : 공부냥</title>
+<meta name="description" content="파란 고양이 공부냥이 되어 허수 습관을 피해 지식을 먹는 웹게임. 7교시를 버티면 실수인지 허수인지 판독해 드립니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0d1c;--bg2:#0e1226;--panel:#121733;--line:#2a3270;--neon:#6f7bff;--yellow:#ffd23f;--pink:#ff5fa2;--mint:#3ddc97;--text:#e9ecff;--muted:#9aa2d6}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--text);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3,.display{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.1;text-wrap:balance}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(48px,7vw,96px) 0}
+.band.alt{background:var(--bg2);border-top:1px solid #171c3d;border-bottom:1px solid #171c3d}
+.sec-head{margin-bottom:28px;max-width:680px}
+.sec-head h2{font-size:clamp(30px,4.4vw,44px)}
+.sec-head h2 span{color:var(--yellow)}
+.sec-head p{color:var(--muted);margin-top:10px;font-size:17px}
+
+/* ---------- 상단 메뉴 ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(10,13,28,.86);backdrop-filter:blur(8px);border-bottom:1px solid #1b2148}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:"Black Han Sans",sans-serif;font-size:21px;white-space:nowrap}
+.brand b{color:var(--yellow);font-weight:400}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--yellow);box-shadow:0 0 10px var(--yellow);flex:none}
+.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{flex:none;text-decoration:none;font-size:14px;font-weight:700;color:var(--muted);padding:8px 12px;border-radius:10px;white-space:nowrap}
+.links a:hover,.links a:focus-visible{color:var(--text);background:#1a2047;outline:none}
+.links a.cta{background:var(--yellow);color:#1a1300}
+@media (max-width:760px){.nav .wrap{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:8px;gap:6px}.links{margin-left:0;width:100%}}
+
+/* ---------- 히어로 ---------- */
+.hero{padding:clamp(36px,6vw,72px) 0 0;text-align:center;background:radial-gradient(900px 400px at 50% 0%,#1a2160 0%,transparent 70%)}
+.hero h1{font-size:clamp(42px,8vw,84px);line-height:1.02}
+.hero h1 .r{color:var(--yellow);text-shadow:0 0 24px rgba(255,210,63,.35)}
+.hero h1 .i{color:var(--pink);text-shadow:0 0 24px rgba(255,95,162,.35)}
+.hero .lead{max-width:620px;margin:16px auto 0;font-size:clamp(16px,2vw,19px);color:#c9cff5}
+.hero .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.scene{position:relative;margin:30px auto 0;width:min(100%,920px);aspect-ratio:36/14}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #1b2148;border-bottom:1px solid #1b2148;background:#0b0f22}
+.facts div{padding:18px 10px;text-align:center;border-right:1px solid #1b2148}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(26px,4vw,36px);color:var(--yellow);line-height:1.1}
+.facts span{font-size:14px;color:var(--muted)}
+@media (max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid #1b2148}}
+
+.btn{appearance:none;border:0;border-radius:14px;padding:13px 24px;min-height:48px;font:inherit;font-weight:900;font-size:16px;cursor:pointer;background:var(--yellow);color:#1a1300;box-shadow:0 4px 0 #b08c12;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b08c12}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn.ghost{background:#232a5c;color:var(--text);box-shadow:0 4px 0 #151a3d}
+
+/* ---------- 판독실 (게임) ---------- */
+.playgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
+.app{width:min(100%,480px,max(300px,calc((100svh - 300px) * .905)))}
+@media (max-width:900px){.playgrid{grid-template-columns:minmax(0,1fr);justify-items:center}.app{width:min(100%,480px)}.aside{width:min(100%,520px)}}
+.app{display:flex;flex-direction:column;gap:10px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.hud{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center}
+.box .k{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box .v{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.meter .row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);margin-bottom:6px}
+.meter .row b{color:var(--text);font-size:14px}
+.bar{position:relative;height:10px;border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#3ddc97,#ffd23f 55%,#ff5f5f)}
+.bar i{position:absolute;top:0;right:0;bottom:0;background:#1d2350;transition:width .35s}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#05070f;aspect-ratio:304/336;touch-action:none;box-shadow:0 0 0 6px #10153a,0 20px 60px rgba(0,0,0,.5)}
+.stage canvas{display:block;width:100%;height:100%}
+.stage:focus{outline:none}
+.stage:focus-visible{box-shadow:0 0 0 6px #10153a,0 0 0 9px var(--yellow)}
+.villain{position:absolute;left:8px;right:8px;top:8px;z-index:3;display:none;align-items:center;gap:10px;background:rgba(255,77,109,.95);color:#fff;border-radius:12px;padding:7px 12px;box-shadow:0 4px 0 #8a1830;pointer-events:none}
+.villain.on{display:flex}
+.villain .ve{font-size:26px;line-height:1}
+.villain b{display:block;font-size:15px;font-weight:900}
+.villain small{display:block;font-size:13px;opacity:.92}
+.villain .vt{height:4px;border-radius:3px;background:rgba(255,255,255,.35);margin-top:4px;overflow:hidden}
+.villain .vt i{display:block;height:100%;background:#fff;width:100%}
+.msg{position:absolute;left:0;right:0;top:41%;text-align:center;pointer-events:none;text-shadow:0 2px 0 #000,0 0 12px #000}
+.msg .t{font-size:20px;font-weight:900;color:var(--yellow)}
+.msg .s{font-size:14px;font-weight:700;color:#fff;margin-top:4px;padding:0 16px}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 20px;background:rgba(5,7,15,.9);gap:10px;overflow-y:auto}
+.overlay.hidden{display:none}
+.overlay h3{font-size:26px}
+.overlay h3 span{color:var(--yellow)}
+#catPrev{width:96px;height:96px;flex:none}
+.quick{font-size:14px;color:#c9cff5;max-width:320px;line-height:1.5}
+.ohint{font-size:13px;color:var(--muted)}
+.grade{font-family:"Black Han Sans",sans-serif;font-size:44px;line-height:1.05}
+.idx{font-size:14px;color:var(--muted)}
+.desc{font-size:15px;line-height:1.5;max-width:320px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:320px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:13px;color:var(--muted)}
+.stats b{display:block;color:var(--text);font-size:15px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.controls{display:flex;align-items:center;justify-content:center;gap:14px}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,48px);gap:6px}
+.pad button,.side button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;font-size:20px;cursor:pointer;touch-action:none;font-family:inherit}
+.pad button:active,.side button:active{background:#2a3270}
+.pad button:focus-visible,.side button:focus-visible{outline:2px solid var(--yellow)}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.side{display:flex;flex-direction:column;gap:6px}
+.side button{font-size:14px;font-weight:700;padding:8px 10px;min-width:72px;min-height:40px}
+
+.aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h3{font-size:22px;margin-bottom:10px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:15px}
+kbd{display:inline-block;min-width:28px;text-align:center;font:700 13px/1 "Noto Sans KR",sans-serif;background:#0b0f22;border:1px solid #3a438a;border-bottom-width:3px;border-radius:7px;padding:6px 8px;color:#fff;white-space:nowrap}
+.bestline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.bestline b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:34px;color:var(--yellow);font-variant-numeric:tabular-nums}
+.hist{list-style:none;display:flex;flex-direction:column;gap:6px}
+.hist li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#0b0f22;border:1px solid #1f2554;border-radius:10px;padding:8px 12px;font-size:14px}
+.hist li .g{font-weight:900}
+.hist li .s{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist li .d{color:var(--muted);font-size:13px;white-space:nowrap}
+.empty{color:var(--muted);font-size:14px;background:#0b0f22;border:1px dashed #2a3270;border-radius:10px;padding:14px;text-align:center}
+.tip{font-size:15px;color:#d7dcff}
+.tip b{color:var(--yellow)}
+
+/* ---------- 게임 방법 ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.step .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:#0b0f22;border:1px solid #2a3270;margin-bottom:12px}
+.step .ic.glyph{font-family:"Times New Roman",serif;font-weight:900;color:var(--yellow);font-size:28px}
+.step h3{font-size:22px;margin-bottom:6px}
+.step p{font-size:15px;color:#c9cff5}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media (max-width:600px){.items{grid-template-columns:minmax(0,1fr)}}
+.item{display:flex;gap:14px;align-items:center;border-radius:16px;padding:16px 18px;border:1px solid}
+.item.good{background:#0f2a22;border-color:#1f6b4f}
+.item.bad{background:#2c1220;border-color:#7a2547}
+.item .em{font-size:30px;letter-spacing:2px;flex:none}
+.item b{display:block;font-size:17px}
+.item span{font-size:14px;color:#d7dcff}
+
+/* ---------- 등장인물 ---------- */
+.cast{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2fr);gap:16px}
+@media (max-width:900px){.cast{grid-template-columns:minmax(0,1fr)}}
+.hero-card{background:linear-gradient(160deg,#16307a,#0f1640 70%);border:1px solid #3150b8;border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero-card canvas{width:200px;height:200px}
+.hero-card h3{font-size:30px;margin-top:6px}
+.hero-card .role{color:#a9c4ff;font-weight:700;font-size:14px}
+.hero-card p{margin-top:10px;font-size:15px;color:#dbe4ff;max-width:340px}
+.ghosts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:560px){.ghosts{grid-template-columns:minmax(0,1fr)}}
+.ghost{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start}
+.blob{width:64px;height:64px;border-radius:32px 32px 10px 10px;display:grid;place-items:center;font-size:30px;position:relative}
+.blob::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:12px;background:radial-gradient(circle at 8px 0,transparent 6px,currentColor 6.5px) repeat-x;background-size:16px 12px;color:inherit}
+.ghost h3{font-size:22px}
+.ghost .trait{font-size:14px;color:var(--muted);margin-top:2px}
+.ghost q{display:block;margin-top:8px;font-size:15px;color:#fff;quotes:none;background:#0b0f22;border-radius:10px;padding:8px 10px;border-left:3px solid currentColor}
+
+/* ---------- 빌런 ---------- */
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+.vcard{background:#2a1022;border:1px solid #7a2547;border-radius:16px;padding:18px}
+.vcard .ve{font-size:34px;line-height:1}
+.vcard h3{font-size:21px;margin:10px 0 4px}
+.vcard p{font-size:14px;color:#f1d5e2}
+.sched-wrap{margin-top:22px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.sched-wrap{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table.sched{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}
+.sched th,.sched td{padding:10px 12px;border-bottom:1px solid #1f2554;text-align:left;white-space:nowrap}
+.sched thead th{background:#0b0f22;color:var(--muted);font-size:13px;font-weight:700}
+.sched tbody tr:last-child td{border-bottom:0}
+.sched td.when{font-weight:900}
+.sched td.vs{white-space:normal}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#3a1530;border:1px solid #7a2547;border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;font-size:13px;white-space:nowrap}
+.chip small{color:#f6a8c8;font-size:12px}
+.chance{background:linear-gradient(160deg,#0f3a2c,#0c1f1a);border:1px solid #2b8a64;border-radius:16px;padding:20px}
+.chance .ve{font-size:36px}
+.chance h3{font-size:24px;margin:8px 0 6px;color:#7cffb2}
+.chance p{font-size:15px;color:#d5f5e6}
+
+/* ---------- 판독 등급 ---------- */
+.grades{display:flex;flex-direction:column;gap:10px}
+.grow{display:grid;grid-template-columns:140px 110px 1fr;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;border-left:6px solid}
+.grow b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:26px}
+.grow .rng{font-size:14px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.grow p{font-size:15px;color:#d7dcff}
+@media (max-width:600px){.grow{grid-template-columns:1fr auto}.grow p{grid-column:1/-1}}
+.formula{margin-top:16px;font-size:14px;color:var(--muted)}
+
+/* ---------- 프로젝트 ---------- */
+.about{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.about{grid-template-columns:minmax(0,1fr)}}
+.about .card p{font-size:15px;color:#d7dcff}
+.about .card p+p{margin-top:8px}
+.flow{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.flow li{display:flex;gap:10px;align-items:flex-start}
+.flow li i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--yellow);margin-top:8px;box-shadow:0 0 8px var(--yellow)}
+.stack{display:flex;flex-wrap:wrap;gap:6px}
+.stack span{background:#0b0f22;border:1px solid #2a3270;border-radius:999px;padding:4px 12px;font-size:14px}
+
+footer{padding:36px 0 44px;color:var(--muted);font-size:14px;border-top:1px solid #1b2148}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+footer .brand{font-size:18px;color:var(--text)}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="주요 메뉴">
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>허수판독기 <b>공부냥</b></a>
+    <div class="links">
+      <a href="#how">게임 방법</a>
+      <a href="#cast">등장인물</a>
+      <a href="#villain">방해 빌런</a>
+      <a href="#grade">판독 등급</a>
+      <a href="#about">프로젝트</a>
+      <a class="cta" href="#play">게임하기</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>너, <span class="r">실수</span>야<br><span class="i">허수</span>야?</h1>
+    <p class="lead">파란 고양이 <b>공부냥</b>이 되어 낮잠·인스타·트위터·게임을 피해 지식을 먹어 치우세요. 7교시를 버티고 나면 허수판독기가 너의 진짜 정체를 알려 줄 거예요.</p>
+    <div class="acts">
+      <a class="btn" href="#play" id="heroPlay">지금 판독 받기</a>
+      <a class="btn ghost" href="#how">게임 방법 보기</a>
+    </div>
+  </div>
+  <div class="scene"><canvas id="heroCv" aria-label="공부냥이 지식을 먹으며 달리고 허수 습관들이 뒤쫓는 장면" role="img"></canvas></div>
+  <div class="facts">
+    <div><b>7교시</b><span>500점마다 다음 교시</span></div>
+    <div><b>4가지</b><span>피해야 할 허수 습관</span></div>
+    <div><b>4명</b><span>수업을 방해하는 빌런</span></div>
+    <div><b>5단계</b><span>실수부터 찐허수까지</span></div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="play">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>판독실 <span>입장</span></h2>
+      <p>게임 화면을 한 번 클릭하면 키보드로 바로 조작할 수 있어요. 휴대폰에서는 스와이프나 아래 버튼을 쓰면 돼요.</p>
+    </div>
+    <div class="playgrid">
+      <div class="app">
+        <div class="hud">
+          <div class="box"><div class="k">점수</div><div class="v" id="score">0</div></div>
+          <div class="box"><div class="k">최고</div><div class="v" id="best">0</div></div>
+          <div class="box"><div class="k" id="lvlk">교시</div><div class="v" id="lvl">1교시</div></div>
+          <div class="box"><div class="k">멘탈</div><div class="v" id="lives">❤️❤️❤️</div></div>
+        </div>
+        <div class="meter">
+          <div class="row"><span>실시간 허수 지수</span><span><b id="hidx">70</b> · <span id="hgrade">판독 중</span></span></div>
+          <div class="bar"><i id="hbar" style="width:30%"></i></div>
+        </div>
+
+        <div class="stage" id="stage" tabindex="0" aria-label="게임 화면">
+          <canvas id="cv"></canvas>
+          <div class="msg" id="msg"></div>
+          <div class="villain" id="villain"><span class="ve" id="vEmo">🦵</span><div style="flex:1"><b id="vName"></b><small id="vDesc"></small><div class="vt"><i id="vTime"></i></div></div></div>
+
+          <div class="overlay" id="titleOv">
+            <canvas id="catPrev" width="192" height="192"></canvas>
+            <h3>공부냥 <span>: 허수 키우기</span></h3>
+            <p class="quick">노란 지식을 먹고, 허수 습관은 피하고, 7교시까지 버티면 최종 판독!</p>
+            <button class="btn" id="startBtn">판독 시작</button>
+            <div class="ohint">Enter로 시작 · 자세한 방법은 아래 "게임 방법"</div>
+          </div>
+
+          <div class="overlay hidden" id="resultOv">
+            <div class="idx" id="rHead">판독 결과</div>
+            <div class="grade" id="rGrade">-</div>
+            <div class="idx" id="rIdx"></div>
+            <div class="desc" id="rDesc"></div>
+            <div class="stats" id="rStats"></div>
+            <div class="btnrow">
+              <button class="btn" id="againBtn">다시 판독하기</button>
+              <button class="btn ghost" id="copyBtn">결과 복사</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="pad">
+            <button class="u" data-d="u" aria-label="위">▲</button>
+            <button class="l" data-d="l" aria-label="왼쪽">◀</button>
+            <button class="d" data-d="d" aria-label="아래">▼</button>
+            <button class="r" data-d="r" aria-label="오른쪽">▶</button>
+          </div>
+          <div class="side">
+            <button id="chanceBtn">👨‍🏫 찬스</button>
+            <button id="pauseBtn">⏸ 정지</button>
+            <button id="muteBtn">🔊 소리</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="aside">
+        <div class="card">
+          <h3>조작법</h3>
+          <div class="keys">
+            <span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></span><span>이동 (WASD도 돼요)</span>
+            <span><kbd>Enter</kbd></span><span>게임 시작 / 다시 하기</span>
+            <span><kbd>Space</kbd></span><span>2교시 수학 찬스 (1회)</span>
+            <span><kbd>P</kbd> <kbd>Esc</kbd></span><span>일시정지</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="bestline"><h3 style="margin:0">내 판독 기록</h3><b id="bestBig">0</b></div>
+          <ul class="hist" id="hist"></ul>
+        </div>
+        <div class="card">
+          <h3>오늘의 꿀팁</h3>
+          <p class="tip" id="tip"></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>게임 <span>방법</span></h2>
+      <p>규칙은 간단해요. 먹고, 피하고, 버티기.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="ic glyph">π</div><h3>지식 먹기</h3><p>미로에 깔린 노란 글자가 지식이에요. 하나에 10점이고, 다 먹으면 다시 채워져요.</p></div>
+      <div class="step"><div class="ic">📚</div><h3>공부 모드</h3><p>네 귀퉁이의 책 더미를 먹으면 잠깐 동안 허수 습관을 역으로 물리칠 수 있어요. 연속으로 물리치면 점수가 두 배씩!</p></div>
+      <div class="step"><div class="ic">🔔</div><h3>500점마다 종 울림</h3><p>500점을 모을 때마다 다음 교시로 넘어가요. 자리는 그대로, 지식만 새로 채워지고 허수 습관은 더 빨라져요.</p></div>
+      <div class="step"><div class="ic">🏁</div><h3>최종 판독</h3><p>7교시를 끝내거나 멘탈 3개를 다 잃으면 허수 지수와 함께 판독 결과가 나와요.</p></div>
+    </div>
+    <div class="items">
+      <div class="item good"><span class="em">📝✏️💡</span><div><b>실수 아이템 · +300점</b><span>오답노트, 플래너, 개념 정리. 먹으면 허수 지수가 내려가요.</span></div></div>
+      <div class="item bad"><span class="em">🍗🧋🍜</span><div><b>허수 아이템 · +500점</b><span>야식, 버블티, 라면. 점수는 더 주지만 허수 지수가 올라가요.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="cast">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>등장<span>인물</span></h2>
+      <p>주인공 공부냥과, 공부냥을 허수로 만들려는 네 가지 허수 습관이에요.</p>
+    </div>
+    <div class="cast">
+      <div class="hero-card">
+        <canvas id="catCard" width="400" height="400"></canvas>
+        <h3>공부냥</h3>
+        <div class="role">주인공 · 파란 고양이 고등학생</div>
+        <p>교복 셔츠에 빨간 넥타이, 손에는 연필. 지식만 보면 입을 벌리는 먹보지만 허수 습관 앞에서는 멘탈이 약해요. 위로 걸어갈 땐 책가방 멘 뒷모습이 보여요.</p>
+      </div>
+      <div class="ghosts" id="ghostList"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="villain">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>방해 <span>빌런</span></h2>
+      <p>교시마다 정해진 점수를 넘기면 나타나요. 뒤 교시로 갈수록 빌런이 늘어나요.</p>
+    </div>
+    <div class="vgrid" id="villainList"></div>
+    <div class="sched-wrap">
+      <div class="scroll">
+        <table class="sched">
+          <thead><tr><th>교시</th><th>과목</th><th>등장 빌런 (그 교시에서 얻은 점수 기준)</th></tr></thead>
+          <tbody id="schedBody"></tbody>
+        </table>
+      </div>
+      <div class="chance">
+        <div class="ve">👨‍🏫</div>
+        <h3>수학 시간 한정 찬스</h3>
+        <p>2교시 수학 시간에 <b>스페이스바</b>를 누르면 단 한 번 "현우진을 만났다!"가 뜨면서 허수 습관이 약 4.5초 동안 전부 기절해요. 걸려 있던 빌런도 사라지고, 기절한 고스트에 닿으면 +300점!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="grade">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>판독 <span>등급</span></h2>
+      <p>허수 지수는 70에서 시작해요. 판독 전엔 누구나 허수 쪽에 가깝다는 뜻이죠. 버틸수록 내려가고, 잡히거나 허수 아이템을 먹으면 올라가요.</p>
+    </div>
+    <div class="grades" id="gradeList"></div>
+    <p class="formula">허수 지수 = 70 − 진행도 × 8.6 + 잡힌 횟수 × 10 + 허수 아이템 × 7 − 실수 아이템 × 4 − 물리친 습관 × 1.5 (0~100으로 맞춤)</p>
+  </div>
+</section>
+
+<section class="band alt" id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>프로<span>젝트</span></h2>
+      <p>학교 컴퓨터 동아리에서 바이브 코딩으로 만든 웹게임이에요.</p>
+    </div>
+    <div class="about">
+      <div class="card">
+        <h3>허수가 뭐야?</h3>
+        <p>허수(虛數)는 원래 제곱하면 음수가 되는 수학 용어예요. 학생들 사이에서는 공부하는 척만 하고 실제로는 딴짓하는 학생을 부르는 말로도 쓰여요.</p>
+        <p>그 반대, 진짜 실력이 있는 학생은 <b style="color:var(--mint)">실수(實數)</b>! 이 게임은 그 말장난에서 시작했어요.</p>
+      </div>
+      <div class="card">
+        <h3>이렇게 만들었어요</h3>
+        <ul class="flow">
+          <li><i></i><span>팩맨을 바탕으로 "허수판독기" 아이디어 정하기</span></li>
+          <li><i></i><span>AI와 대화하며 코드 작성 (바이브 코딩)</span></li>
+          <li><i></i><span>직접 플레이하며 문제 찾기</span></li>
+          <li><i></i><span>고양이 주인공, 허수 습관, 빌런, 수학 찬스를 하나씩 추가</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>사용한 기술</h3>
+        <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Canvas 2D</span><span>Web Audio</span><span>바이브 코딩</span></div>
+        <p style="margin-top:12px">이미지 파일 없이 고양이와 미로를 전부 코드로 그렸어요. 효과음도 브라우저에서 바로 만들어 내요. 기록은 이 브라우저에만 저장돼요.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>허수판독기 <b>공부냥</b></a>
+    <span>학교 컴퓨터 동아리 · 바이브 코딩 프로젝트 · 2026</span>
+  </div>
+</footer>
+<script>
+{
+'use strict';
+
+// ===== 맵 (# 벽, . 지식, o 책 더미, - 문, G 허수 소굴, P 시작) =====
+const RAW = [
+  "###################",
+  "#........#........#",
+  "#o##.###.#.###.##o#",
+  "#.................#",
+  "#.##.#.#####.#.##.#",
+  "#....#...#...#....#",
+  "####.### # ###.####",
+  "   #.#       #.#   ",
+  "####.# ##-## #.####",
+  "    .  #GGG#  .    ",
+  "####.# ##### #.####",
+  "   #.#       #.#   ",
+  "####.# ##### #.####",
+  "#........#........#",
+  "#.##.###.#.###.##.#",
+  "#o.#.....P.....#.o#",
+  "##.#.#.#####.#.#.##",
+  "#....#...#...#....#",
+  "#.######.#.######.#",
+  "#.................#",
+  "###################"
+];
+const T = 16, COLS = 19, ROWS = 21, W = COLS * T, H = ROWS * T;
+const U = {x:0,y:-1}, D = {x:0,y:1}, L = {x:-1,y:0}, R = {x:1,y:0}, N = {x:0,y:0};
+const DIRMAP = {u:U, d:D, l:L, r:R};
+
+const LEVEL_SCORE = 500;
+const SUBJECTS = ['국어','수학','영어','과학','사회','한국사','정보'];
+const LEVELS = SUBJECTS.map((sub, i) => ({
+  name:`${i + 1}교시 · ${sub}`, short:`${i + 1}교시`, sub,
+  pac:1.45 + i * 0.05, ghost:1.25 + i * 0.075, fright:Math.round(420 - i * 35)
+}));
+const GDEF = [
+  {name:'낮잠',  emo:'😴', color:'#b69cff', corner:{c:18,r:-2}, start:{c:9,r:7},  house:false, release:0,   trait:'곧장 쫓아오는 직진형', msg:'"10분만 자야지" 했는데 눈 떠보니 저녁…'},
+  {name:'인스타', emo:'📸', color:'#ff5fa2', corner:{c:0,r:-2},  start:{c:9,r:9},  house:true,  release:60,  trait:'앞질러 길목을 막는 매복형', msg:'스토리 하나만 보려다 릴스 무한 스크롤'},
+  {name:'트위터', emo:'🐦', color:'#7fe3ff', corner:{c:18,r:22}, start:{c:8,r:9},  house:true,  release:260, trait:'낮잠과 짝지어 감싸는 협공형', msg:'타임라인 새로고침만 50번째…'},
+  {name:'게임',  emo:'🎮', color:'#7be36b', corner:{c:0,r:22},  start:{c:10,r:9}, house:true,  release:460, trait:'멀면 쫓고 가까우면 딴청 피우는 변덕형', msg:'"딱 한 판만"이 열 판이 됐다'}
+];
+const MODE_SEQ = [
+  {m:'scatter', t:420}, {m:'chase', t:1200}, {m:'scatter', t:360},
+  {m:'chase', t:1200}, {m:'scatter', t:300}, {m:'chase', t:Infinity}
+];
+const GOOD_ITEMS = [{emo:'📝',name:'오답노트'},{emo:'✏️',name:'플래너'},{emo:'💡',name:'개념 정리'}];
+const JUNK_ITEMS = [{emo:'🍗',name:'야식'},{emo:'🧋',name:'버블티'},{emo:'🍜',name:'라면'}];
+const GLYPHS = ['A','B','가','나','π','√','x','y','∑','∫','α','β','H₂O','=','+','%','e','sin','1','2','3','ㄱ','?','!','Q'];
+const VILLAINS = {
+  leg:   {emo:'🦵', short:'다리떨기', name:'다리떨기 빌런을 만났다!', desc:'책상이 덜덜덜… 화면이 흔들려요', dur:330},
+  sleep: {emo:'😪', short:'졸음',     name:'졸음 빌런을 만났다!',     desc:'눈꺼풀이 무거워… 앞이 잘 안 보여요', dur:360},
+  click: {emo:'🖊️', short:'볼펜 딸깍', name:'볼펜 딸깍 빌런을 만났다!', desc:'딸깍딸깍… 방향이 반대로 움직여요', dur:300},
+  chat:  {emo:'🗣️', short:'수다',     name:'수다 빌런을 만났다!',     desc:'옆자리 수다가 화면을 가려요', dur:380}
+};
+const VILLAIN_INFO = {
+  leg:'게임 화면 전체가 덜덜 흔들려요. 교시가 올라갈수록 더 세게!',
+  sleep:'눈꺼풀이 꾸벅꾸벅 감겼다 떠지면서 화면이 흐릿하고 어두워져요.',
+  click:'딸깍 소리와 함께 방향키가 반대로 움직여요. 위를 누르면 아래로!',
+  chat:'"쌤 온다!!" 같은 말풍선이 떠다니면서 미로를 가려요.'
+};
+const VILLAIN_PLAN = [
+  [{v:'leg', at:250}],
+  [{v:'leg', at:150}, {v:'sleep', at:330}],
+  [{v:'click', at:120}, {v:'leg', at:320}],
+  [{v:'chat', at:100}, {v:'sleep', at:300}],
+  [{v:'leg', at:80}, {v:'click', at:220}, {v:'chat', at:380}],
+  [{v:'sleep', at:80}, {v:'leg', at:220}, {v:'click', at:380}],
+  [{v:'chat', at:60}, {v:'sleep', at:180}, {v:'leg', at:300}, {v:'click', at:420}]
+];
+const MATH_LEVEL = 1, STUN_TIME = 270;
+const CHAT_LINES = ['야 어제 그거 봤어?', '매점 갈 사람~', 'ㅋㅋㅋㅋㅋㅋ', '숙제 했어?? 보여줘', '쌤 온다!!', '아 배고파…', '오늘 급식 뭐야?'];
+const GRADES = [
+  {max:20,  g:'실수',   color:'#3ddc97', d:'판독 결과 진짜 실력파! 허수 습관을 전부 이겨내고 끝까지 집중했어요.'},
+  {max:40,  g:'준실수', color:'#9be15d', d:'거의 실수! 가끔 흔들려도 결국 책상으로 돌아오는 타입.'},
+  {max:60,  g:'반허수', color:'#ffd23f', d:'반은 진심, 반은 허수. 플래너는 예쁜데 실천이 살짝 부족해요.'},
+  {max:80,  g:'허수',   color:'#ff9f43', d:'공부하는 "척"의 달인. 책상에 앉아만 있었던 건 아닌지…'},
+  {max:100, g:'찐허수', color:'#ff5f5f', d:'판독기에 경보가 울립니다 🚨 지금 당장 폰부터 내려놓으세요!'}
+];
+const TIPS = [
+  '인스타는 공부냥의 <b>앞길</b>을 노려요. 갑자기 방향을 틀면 따돌릴 수 있어요.',
+  '게임은 가까이 오면 <b>딴청</b>을 피우고 구석으로 가요. 너무 겁먹지 마세요.',
+  '책 더미는 아껴 두세요. 허수 습관이 <b>몰려올 때</b> 먹으면 한꺼번에 물리칠 수 있어요.',
+  '수학 찬스는 <b>졸음 빌런</b>이 나왔을 때 쓰면 빌런까지 같이 사라져요.',
+  '양옆 <b>터널</b>을 지나면 허수 습관이 느려져요. 쫓길 땐 터널로!',
+  '허수 아이템은 점수는 높지만 판독 결과가 나빠져요. <b>실수</b>를 노린다면 참으세요.'
+];
+const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const $ = id => document.getElementById(id);
+
+// ===== 상태 =====
+let glyphs, grid, dotsTotal, dotsLeft;
+let score = 0, best = 0, lives = 3, level = 0, cleared = false;
+let deaths = 0, caught = [0,0,0,0], junk = 0, good = 0, ghostsEaten = 0;
+let pac, ghosts, mode, modeIdx, modeTimer, frightTimer, combo, bonus;
+let bonusLevel = false, chanceUsed = false, stunTimer = 0;
+let villain = null, villainIdx = 0, levelStartScore = 0, villainsMet = 0, bubbles = [];
+let floats = [], state = 'title', stateTimer = 0, tick = 0;
+let history = [];
+
+try { best = parseInt(localStorage.getItem('hosu-gongbuman-best') || '0', 10) || 0; } catch (e) {}
+try { history = JSON.parse(localStorage.getItem('hosu-gongbuman-history') || '[]'); if (!Array.isArray(history)) history = []; } catch (e) { history = []; }
+
+// ===== 캔버스 =====
+const cv = $('cv'), ctx = cv.getContext('2d');
+const heroCv = $('heroCv'), hctx = heroCv.getContext('2d');
+const catCard = $('catCard'), cctx = catCard.getContext('2d');
+const prev = $('catPrev'), pctx = prev.getContext('2d');
+function fit(c) {
+  const r = c.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  c.width = Math.max(1, Math.round(r.width * dpr));
+  c.height = Math.max(1, Math.round(r.height * dpr));
+}
+const fitAll = () => { fit(cv); fit(heroCv); };
+const ro = new ResizeObserver(fitAll);
+ro.observe(cv); ro.observe(heroCv);
+fitAll();
+
+// ===== 맵 유틸 =====
+function loadGrid() {
+  grid = RAW.map((row, r) => row.split('').map((ch, c) => {
+    if (ch === 'G' || ch === 'P') return ' ';
+    if (ch === ' ' && (r === 7 || r === 11) && (c < 3 || c > 15)) return 'v';
+    return ch;
+  }));
+  dotsTotal = 0;
+  grid.forEach(row => row.forEach(ch => { if (ch === '.' || ch === 'o') dotsTotal++; }));
+  dotsLeft = dotsTotal;
+  glyphs = grid.map((rw, r) => rw.map((_, c) => GLYPHS[(r * 7 + c * 13 + level * 5) % GLYPHS.length]));
+}
+function tileAt(c, r) {
+  if (r < 0 || r >= ROWS) return '#';
+  c = ((c % COLS) + COLS) % COLS;
+  return grid[r][c];
+}
+function passable(c, r, door) {
+  const t = tileAt(c, r);
+  if (t === '#' || t === 'v') return false;
+  if (t === '-') return door;
+  return true;
+}
+const col = e => Math.floor(e.x / T);
+const row = e => Math.floor(e.y / T);
+const isCenter = e => ((e.x - T/2) % T === 0) && ((e.y - T/2) % T === 0);
+function wrap(e) { if (e.x < 0) e.x += W; else if (e.x >= W) e.x -= W; }
+const isZero = d => d.x === 0 && d.y === 0;
+const opposite = (a, b) => a.x === -b.x && a.y === -b.y && !isZero(a);
+
+function resetPositions() {
+  pac = {x:9*T+T/2, y:15*T+T/2, dir:N, next:N, face:L, acc:0, moving:false};
+  ghosts = GDEF.map((def, i) => ({
+    i, def, x:def.start.c*T+T/2, y:def.start.r*T+T/2, dir:N, acc:0,
+    state: def.house ? 'house' : 'normal', fright:false, stun:false, releaseT:def.release
+  }));
+  modeIdx = 0; mode = MODE_SEQ[0].m; modeTimer = MODE_SEQ[0].t;
+  frightTimer = 0; combo = 0; bonus = null; stunTimer = 0;
+}
+
+// ===== 사운드 =====
+let actx = null, muted = false, wakaFlip = false;
+function ensureAudio() {
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  } catch (e) {}
+}
+function tone(f, d, type = 'square', v = 0.04, slide = 0, delay = 0) {
+  if (muted || !actx) return;
+  try {
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.linearRampToValueAtTime(Math.max(40, f + slide), t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+const sfx = {
+  dot(){ wakaFlip = !wakaFlip; tone(wakaFlip ? 330 : 250, 0.05, 'triangle', 0.05); },
+  power(){ tone(300, 0.35, 'sawtooth', 0.04, 500); },
+  ghost(){ tone(500, 0.18, 'square', 0.05, 700); },
+  bonus(ok){ ok ? [523,659,784].forEach((f,i)=>tone(f,0.1,'triangle',0.06,0,i*0.08)) : tone(180,0.3,'sawtooth',0.05,-80); },
+  die(){ tone(500, 1.0, 'sawtooth', 0.05, -420); },
+  start(){ [392,523,659,784].forEach((f,i)=>tone(f,0.12,'square',0.04,0,i*0.12)); },
+  villain(){ [880,660,880,660].forEach((f,i)=>tone(f,0.09,'square',0.05,0,i*0.1)); },
+  clear(){ [523,659,784,1047].forEach((f,i)=>tone(f,0.14,'triangle',0.06,0,i*0.1)); }
+};
+
+// ===== 메시지 =====
+const msgEl = $('msg');
+function showMsg(t, s = '') {
+  msgEl.innerHTML = '';
+  const a = document.createElement('div'); a.className = 't'; a.textContent = t; msgEl.appendChild(a);
+  if (s) { const b = document.createElement('div'); b.className = 's'; b.textContent = s; msgEl.appendChild(b); }
+}
+const hideMsg = () => { msgEl.innerHTML = ''; };
+function addFloat(x, y, text, color = '#fff') { floats.push({x, y, text, color, t:70}); }
+
+// ===== 게임 흐름 =====
+const stage = $('stage');
+function gameInView() {
+  const r = stage.getBoundingClientRect();
+  return r.bottom > 120 && r.top < window.innerHeight - 120;
+}
+function startGame() {
+  ensureAudio();
+  score = 0; lives = 3; level = 0; cleared = false;
+  deaths = 0; caught = [0,0,0,0]; junk = 0; good = 0; ghostsEaten = 0; floats = [];
+  villainsMet = 0; villainIdx = 0; levelStartScore = 0; endVillain();
+  chanceUsed = false; stunTimer = 0; bonusLevel = false;
+  loadGrid(); resetPositions();
+  $('titleOv').classList.add('hidden');
+  $('resultOv').classList.add('hidden');
+  const r = stage.getBoundingClientRect();
+  if (r.top < 60 || r.bottom > window.innerHeight) stage.scrollIntoView({block:'center'});
+  focusGame();
+  state = 'ready'; stateTimer = 130;
+  showMsg(LEVELS[0].name, '준비… 집중!');
+  sfx.start();
+}
+function die(g) {
+  state = 'dying'; stateTimer = 110; endVillain();
+  deaths++; lives--; caught[g.i]++;
+  showMsg(`${g.def.emo} ${g.def.name}에게 잡혔다!`, g.def.msg);
+  sfx.die();
+}
+function afterDeath() {
+  if (lives <= 0) { gameOver(false); return; }
+  resetPositions();
+  state = 'ready'; stateTimer = 100;
+  showMsg('다시 집중!', `남은 멘탈 ${'❤️'.repeat(lives)}`);
+}
+function levelClear() {
+  endVillain();
+  if (level >= LEVELS.length - 1) {
+    state = 'clear'; stateTimer = 120; cleared = true;
+    showMsg('🔔 7교시 끝!', '모든 교시 완주! 최종 판독 중…');
+    sfx.clear(); return;
+  }
+  const prevName = LEVELS[level].name;
+  level++; villainIdx = 0; bonusLevel = false;
+  levelStartScore = LEVEL_SCORE * level;
+  frightTimer = 0; ghosts.forEach(g => g.fright = false);
+  loadGrid();
+  state = 'bell'; stateTimer = 110;
+  showMsg(`🔔 ${prevName} 끝! → ${LEVELS[level].name}`,
+    level === MATH_LEVEL ? '지식 리필! 수학 시간엔 스페이스바 찬스 1회' : `지식 리필! 허수 습관이 더 빨라졌다 (빌런 ${VILLAIN_PLAN[level].length}명)`);
+  sfx.clear();
+}
+function refillDots() { loadGrid(); addFloat(pac.x, pac.y - 14, '지식 리필!', '#ffd23f'); }
+function startVillain(key) {
+  const v = VILLAINS[key];
+  villain = {key, t:v.dur, dur:v.dur};
+  villainsMet++;
+  $('vEmo').textContent = v.emo; $('vName').textContent = v.name; $('vDesc').textContent = v.desc;
+  $('villain').classList.add('on');
+  if (key === 'chat') {
+    bubbles = Array.from({length: 4 + Math.min(level, 4)}, (_, i) => ({
+      x: 40 + Math.random() * (W - 80), y: 30 + Math.random() * (H - 60),
+      vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.4,
+      text: CHAT_LINES[(i + Math.floor(Math.random() * 7)) % CHAT_LINES.length]
+    }));
+  }
+  state = 'villain'; stateTimer = 70;
+  showMsg(`${v.emo} ${v.name}`, v.desc);
+  sfx.villain();
+}
+function endVillain() {
+  villain = null; bubbles = [];
+  $('villain').classList.remove('on');
+  stage.style.transform = ''; cv.style.filter = '';
+}
+function checkVillains() {
+  const plan = VILLAIN_PLAN[level];
+  if (villain || stunTimer > 0 || villainIdx >= plan.length) return;
+  if (score - levelStartScore >= plan[villainIdx].at) { startVillain(plan[villainIdx].v); villainIdx++; }
+}
+function useChance() {
+  if (state !== 'play') return;
+  if (level !== MATH_LEVEL) { addFloat(pac.x, pac.y - 14, '찬스는 수학 시간에만!', '#ffb347'); return; }
+  if (chanceUsed) { addFloat(pac.x, pac.y - 14, '찬스는 이미 썼어요', '#ffb347'); return; }
+  chanceUsed = true; stunTimer = STUN_TIME;
+  endVillain();
+  ghosts.forEach(g => { if (g.state !== 'eaten') g.stun = true; });
+  state = 'skill'; stateTimer = 80;
+  showMsg('👨‍🏫 현우진을 만났다!', '허수 습관과 유혹이 전부 기절했다! 지금이 기회!');
+  [523,659,784,1047,1319].forEach((f,i)=>tone(f,0.12,'triangle',0.06,0,i*0.07));
+}
+function togglePause() {
+  if (state === 'play') { state = 'paused'; showMsg('일시정지', 'P 키 또는 ⏸ 버튼으로 계속'); }
+  else if (state === 'paused') { state = 'play'; hideMsg(); }
+}
+
+// ===== 허수 지수 =====
+function hosuIndex() {
+  const frac = Math.max(0, Math.min(1, (score - LEVEL_SCORE * level) / LEVEL_SCORE));
+  const progress = cleared ? LEVELS.length : level + frac;
+  const v = 70 - progress * (60 / LEVELS.length) + deaths * 10 + junk * 7 - good * 4 - ghostsEaten * 1.5;
+  return Math.round(Math.max(0, Math.min(100, v)));
+}
+const gradeOf = v => GRADES.find(g => v <= g.max);
+
+function gameOver(win) {
+  state = 'over'; hideMsg(); endVillain();
+  if (score > best) { best = score; try { localStorage.setItem('hosu-gongbuman-best', String(best)); } catch (e) {} }
+  const v = hosuIndex(), gr = gradeOf(v);
+  let worst = -1, wi = 0;
+  caught.forEach((n, i) => { if (n > worst) { worst = n; wi = i; } });
+  const enemy = worst > 0 ? `${GDEF[wi].emo} ${GDEF[wi].name}` : '없음 😎';
+
+  $('rHead').textContent = win ? '🏁 7교시 완주! 최종 판독 결과' : '💥 멘탈 소진… 판독 결과';
+  const gEl = $('rGrade'); gEl.textContent = gr.g; gEl.style.color = gr.color;
+  $('rIdx').textContent = `허수 지수 ${v} / 100`;
+  $('rDesc').textContent = gr.d;
+  const stats = [
+    ['점수', score.toLocaleString()],
+    ['도달', LEVELS[Math.min(level, LEVELS.length-1)].short + (win ? ' 완주' : '')],
+    ['물리친 습관', ghostsEaten + '번'],
+    ['최대의 적', enemy],
+    ['실수 아이템', good + '개'],
+    ['허수 아이템', junk + '개'],
+    ['만난 빌런', villainsMet + '명'],
+    ['허수 지수', String(v)]
+  ];
+  const box = $('rStats'); box.innerHTML = '';
+  stats.forEach(([k, val]) => {
+    const d = document.createElement('div'); d.textContent = k;
+    const b = document.createElement('b'); b.textContent = val; d.appendChild(b); box.appendChild(d);
+  });
+  window.__lastResult = `[허수판독기 : 공부냥] 판독 결과: ${gr.g} (허수 지수 ${v})\n점수 ${score.toLocaleString()} · 최대의 적: ${enemy}`;
+  const now = new Date();
+  history.unshift({g:gr.g, v, s:score, d:`${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`});
+  history = history.slice(0, 5);
+  try { localStorage.setItem('hosu-gongbuman-history', JSON.stringify(history)); } catch (e) {}
+  renderHistory();
+  $('resultOv').classList.remove('hidden');
+  $('againBtn').focus({preventScroll:true});
+}
+
+// ===== 이동 =====
+function eatAt(c, r) {
+  const t = grid[r][c];
+  if (t === '.') {
+    grid[r][c] = ' '; score += 10; dotsLeft--; sfx.dot();
+  } else if (t === 'o') {
+    grid[r][c] = ' '; score += 50; dotsLeft--; sfx.power();
+    frightTimer = LEVELS[level].fright; combo = 0;
+    ghosts.forEach(g => { if (g.state === 'normal' && !g.stun) { g.fright = true; reverse(g); } });
+    addFloat(pac.x, pac.y - 8, '공부 모드!', '#ffd23f');
+  }
+}
+function spawnBonus() {
+  const isGood = Math.random() < 0.5;
+  const pool = isGood ? GOOD_ITEMS : JUNK_ITEMS;
+  const it = pool[Math.floor(Math.random() * pool.length)];
+  bonus = {c:9, r:11, t:560, good:isGood, emo:it.emo, name:it.name, pts:isGood ? 300 : 500};
+}
+function eatBonus() {
+  score += bonus.pts;
+  if (bonus.good) { good++; addFloat(bonus.c*T+T/2, bonus.r*T, `${bonus.name} +${bonus.pts} · 실수↑`, '#3ddc97'); }
+  else { junk++; addFloat(bonus.c*T+T/2, bonus.r*T, `${bonus.name} +${bonus.pts} · 허수↑`, '#ff7b7b'); }
+  sfx.bonus(bonus.good);
+  bonus = null;
+}
+function reverse(g) { if (!isZero(g.dir)) g.dir = {x:-g.dir.x, y:-g.dir.y}; }
+
+function stepPac() {
+  if (isCenter(pac)) {
+    const c = col(pac), r = row(pac);
+    eatAt(c, r);
+    if (!isZero(pac.next) && passable(c + pac.next.x, r + pac.next.y, false)) pac.dir = pac.next;
+    if (isZero(pac.dir) || !passable(c + pac.dir.x, r + pac.dir.y, false)) { pac.moving = false; return; }
+  } else if (opposite(pac.next, pac.dir)) {
+    pac.dir = pac.next;
+  }
+  pac.moving = true; pac.face = pac.dir;
+  pac.x += pac.dir.x; pac.y += pac.dir.y; wrap(pac);
+}
+function ghostTarget(g) {
+  if (g.state === 'eaten') return {c:9, r:9};
+  if (g.state === 'leaving') return {c:9, r:7};
+  if (mode === 'scatter') return g.def.corner;
+  const pc = col(pac), pr = row(pac), d = pac.face;
+  switch (g.i) {
+    case 0: return {c:pc, r:pr};
+    case 1: return {c:pc + 4*d.x, r:pr + 4*d.y};
+    case 2: {
+      const b = ghosts[0], ax = pc + 2*d.x, ay = pr + 2*d.y;
+      return {c:2*ax - col(b), r:2*ay - row(b)};
+    }
+    default: {
+      const dist = Math.hypot(col(g) - pc, row(g) - pr);
+      return dist > 8 ? {c:pc, r:pr} : g.def.corner;
+    }
+  }
+}
+function stepGhost(g) {
+  if (g.state === 'house' || (g.stun && g.state !== 'eaten')) return;
+  if (isCenter(g)) {
+    const c = col(g), r = row(g);
+    if (g.state === 'eaten' && c === 9 && r === 9) { g.state = 'leaving'; g.dir = N; }
+    if (g.state === 'leaving' && c === 9 && r === 7) { g.state = 'normal'; }
+    const door = g.state === 'leaving' || g.state === 'eaten';
+    let opts = [];
+    for (const d of [U, L, D, R]) {
+      if (opposite(d, g.dir)) continue;
+      if (passable(c + d.x, r + d.y, door)) opts.push(d);
+    }
+    if (!opts.length) opts = [isZero(g.dir) ? U : {x:-g.dir.x, y:-g.dir.y}];
+    if (g.fright && g.state === 'normal') {
+      g.dir = opts[Math.floor(Math.random() * opts.length)];
+    } else {
+      const tg = ghostTarget(g);
+      let bestD = Infinity, bestDir = opts[0];
+      for (const d of opts) {
+        const dd = (c + d.x - tg.c) ** 2 + (r + d.y - tg.r) ** 2;
+        if (dd < bestD) { bestD = dd; bestDir = d; }
+      }
+      g.dir = bestDir;
+    }
+  }
+  g.x += g.dir.x; g.y += g.dir.y; wrap(g);
+}
+function ghostSpeed(g) {
+  const lv = LEVELS[level];
+  if (g.state === 'eaten') return 3;
+  if (g.state === 'leaving') return 0.9;
+  if (g.fright) return 0.8;
+  if (row(g) === 9 && (col(g) < 5 || col(g) > 13)) return lv.ghost * 0.55;
+  return lv.ghost;
+}
+function collide() {
+  for (const g of ghosts) {
+    if (g.state === 'house' || g.state === 'eaten') continue;
+    if (Math.abs(g.x - pac.x) < 10 && Math.abs(g.y - pac.y) < 10) {
+      if (g.stun && g.state !== 'leaving') {
+        score += 300; ghostsEaten++;
+        g.state = 'eaten'; g.stun = false; g.fright = false;
+        addFloat(g.x, g.y - 6, `기절한 ${g.def.name} 퇴치! +300`, '#7cffb2');
+        sfx.ghost();
+      } else if (g.stun) {
+        continue;
+      } else if (g.fright) {
+        combo++; const pts = 200 * 2 ** (combo - 1);
+        score += pts; ghostsEaten++;
+        g.state = 'eaten'; g.fright = false;
+        addFloat(g.x, g.y - 6, `${g.def.name} 극복! +${pts}`, '#7fd1ff');
+        sfx.ghost();
+      } else {
+        die(g); return;
+      }
+    }
+  }
+}
+
+function update() {
+  tick++;
+  floats.forEach(f => { f.t--; f.y -= 0.25; });
+  floats = floats.filter(f => f.t > 0);
+  if (state === 'ready') { if (--stateTimer <= 0) { state = 'play'; hideMsg(); } return; }
+  if (state === 'dying') { if (--stateTimer <= 0) afterDeath(); return; }
+  if (state === 'clear') { if (--stateTimer <= 0) gameOver(true); return; }
+  if (state === 'bell' || state === 'skill' || state === 'villain') { if (--stateTimer <= 0) { state = 'play'; hideMsg(); } return; }
+  if (state !== 'play') return;
+
+  if (stunTimer > 0 && --stunTimer === 0) ghosts.forEach(g => g.stun = false);
+  if (frightTimer > 0) {
+    if (--frightTimer === 0) ghosts.forEach(g => g.fright = false);
+  } else if (--modeTimer <= 0) {
+    modeIdx = Math.min(modeIdx + 1, MODE_SEQ.length - 1);
+    mode = MODE_SEQ[modeIdx].m; modeTimer = MODE_SEQ[modeIdx].t;
+    ghosts.forEach(g => { if (g.state === 'normal') reverse(g); });
+  }
+  ghosts.forEach(g => {
+    if (g.state === 'house' && !g.stun && --g.releaseT <= 0) { g.state = 'leaving'; g.dir = N; }
+  });
+
+  pac.acc += LEVELS[level].pac;
+  while (pac.acc >= 1) { pac.acc--; stepPac(); }
+  ghosts.forEach(g => { g.acc += ghostSpeed(g); while (g.acc >= 1) { g.acc--; stepGhost(g); } });
+
+  if (bonus) {
+    if (--bonus.t <= 0) bonus = null;
+    else if (col(pac) === bonus.c && row(pac) === bonus.r) eatBonus();
+  }
+  if (villain) {
+    villain.t--;
+    $('vTime').style.width = (villain.t / villain.dur * 100) + '%';
+    if (villain.key === 'click' && villain.t % 30 === 0) tone(1800, 0.03, 'square', 0.03);
+    bubbles.forEach(b => { b.x += b.vx; b.y += b.vy; if (b.x < 30 || b.x > W - 30) b.vx *= -1; if (b.y < 15 || b.y > H - 15) b.vy *= -1; });
+    if (villain.t <= 0) endVillain();
+  }
+  collide();
+  if (state === 'play' && score >= LEVEL_SCORE * (level + 1)) { levelClear(); return; }
+  if (state === 'play' && dotsLeft === 0) refillDots();
+  if (state === 'play' && !bonusLevel && score - levelStartScore >= 250) { bonusLevel = true; spawnBonus(); }
+  if (state === 'play') checkVillains();
+}
+// ===== 그리기 도구 =====
+function wallish(c, r) {
+  if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+  const t = grid[r][c]; return t === '#' || t === 'v';
+}
+function emojiOn(g, ch, x, y, size) {
+  g.font = `${size}px ${EMOJI_FONT}`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(ch, x, y + 0.5);
+}
+const emoji = (ch, x, y, size) => emojiOn(ctx, ch, x, y, size);
+function rrect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+}
+function ghostBody(g, x, y, color, wob) {
+  g.fillStyle = color;
+  g.beginPath();
+  g.arc(x, y - 1, 7, Math.PI, 0);
+  g.lineTo(x + 7, y + 7);
+  g.lineTo(x + 4.7, y + 5 + wob); g.lineTo(x + 2.3, y + 7);
+  g.lineTo(x, y + 5 + wob); g.lineTo(x - 2.3, y + 7);
+  g.lineTo(x - 4.7, y + 5 + wob); g.lineTo(x - 7, y + 7);
+  g.closePath(); g.fill();
+}
+
+function drawMaze() {
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (grid[r][c] === '#') { ctx.fillStyle = '#10163a'; ctx.fillRect(c*T, r*T, T, T); }
+  }
+  ctx.save();
+  ctx.strokeStyle = '#6f7bff'; ctx.lineWidth = 1.5; ctx.shadowColor = '#6f7bff'; ctx.shadowBlur = 5;
+  ctx.beginPath();
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (grid[r][c] !== '#') continue;
+    const x = c*T, y = r*T;
+    if (!wallish(c, r-1)) { ctx.moveTo(x, y+0.75); ctx.lineTo(x+T, y+0.75); }
+    if (!wallish(c, r+1)) { ctx.moveTo(x, y+T-0.75); ctx.lineTo(x+T, y+T-0.75); }
+    if (!wallish(c-1, r)) { ctx.moveTo(x+0.75, y); ctx.lineTo(x+0.75, y+T); }
+    if (!wallish(c+1, r)) { ctx.moveTo(x+T-0.75, y); ctx.lineTo(x+T-0.75, y+T); }
+  }
+  ctx.stroke(); ctx.restore();
+  ctx.fillStyle = '#ff8fd1'; ctx.fillRect(9*T, 8*T + T/2 - 1.5, T, 3);
+
+  const blinkOn = Math.floor(tick / 15) % 2 === 0 || state !== 'play';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const t = grid[r][c];
+    if (t === '.') {
+      const gch = glyphs[r][c];
+      ctx.font = `bold ${gch.length > 1 ? 5 : 7}px "Times New Roman","Noto Sans KR","Malgun Gothic",serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffd23f'; ctx.fillText(gch, c*T+T/2, r*T+T/2 + 0.5);
+    } else if (t === 'o' && blinkOn) {
+      emoji('📚', c*T+T/2, r*T+T/2, 12);
+    }
+  }
+}
+
+// ===== 파란 고양이 공부냥 =====
+const FUR = '#2f6df6', FUR_L = '#9cc2ff', FUR_D = '#1b45b0';
+function drawCat(g, x, y, o) {
+  const face = o.face || R;
+  const flip = face === L ? -1 : 1;
+  const side = (face === L || face === R) ? 0.9 : 0;
+  const back = face === U;
+  const walk = o.moving ? Math.sin(o.t * 0.35) : 0;
+  const chomp = o.moving ? Math.sin(o.t * 0.5) > 0 : false;
+  g.save();
+  g.translate(x, y - 0.5);
+  if (o.spin != null) { g.rotate(o.spin * Math.PI * 4); const k = Math.max(0.05, 1 - o.spin); g.scale(k, k); }
+  g.scale(flip, 1);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = FUR_D; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(-2.5, 4.5); g.quadraticCurveTo(-8.5, 4 + walk, -7, -1.5 + walk * 0.5); g.stroke();
+  g.strokeStyle = '#26304f'; g.lineWidth = 1.9;
+  g.beginPath();
+  g.moveTo(-1.5, 5.2); g.lineTo(-1.5 + walk * 1.4, 8.2);
+  g.moveTo(1.5, 5.2); g.lineTo(1.5 - walk * 1.4, 8.2);
+  g.stroke();
+  g.fillStyle = '#ffffff';
+  g.beginPath(); g.arc(-1.5 + walk * 1.4, 8.6, 1, 0, Math.PI * 2); g.arc(1.5 - walk * 1.4, 8.6, 1, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#f4f6ff'; rrect(g, -3.4, 0.2, 6.8, 5.6, 1.8); g.fill();
+  if (!back) {
+    g.fillStyle = '#ff4d6d';
+    g.beginPath(); g.moveTo(-0.7 + side * 0.6, 0.6); g.lineTo(0.7 + side * 0.6, 0.6); g.lineTo(side * 0.6, 3.6); g.closePath(); g.fill();
+  } else {
+    g.fillStyle = '#3b4a7a'; rrect(g, -2.6, 0.8, 5.2, 4.2, 1.2); g.fill();
+  }
+  g.strokeStyle = FUR; g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(-3.2, 1.4); g.lineTo(-4.6 - walk * 0.8, 4.2);
+  g.moveTo(3.2, 1.4); g.lineTo(4.8 + walk * 0.8, 3.6);
+  g.stroke();
+  if (!back) {
+    g.strokeStyle = '#ffd23f'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(4.8 + walk * 0.8, 4.4); g.lineTo(6.4 + walk * 0.8, 0.6); g.stroke();
+    g.fillStyle = '#333'; g.beginPath(); g.arc(6.5 + walk * 0.8, 0.4, 0.5, 0, Math.PI * 2); g.fill();
+  }
+  g.fillStyle = FUR;
+  g.beginPath(); g.moveTo(-4.8, -5.5); g.lineTo(-4.2, -10.6); g.lineTo(-1.2, -7.6); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(4.8, -5.5); g.lineTo(4.2, -10.6); g.lineTo(1.2, -7.6); g.closePath(); g.fill();
+  g.fillStyle = '#ff9ec4';
+  g.beginPath(); g.moveTo(-4, -6.4); g.lineTo(-3.8, -9.2); g.lineTo(-2.2, -7.6); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(4, -6.4); g.lineTo(3.8, -9.2); g.lineTo(2.2, -7.6); g.closePath(); g.fill();
+  g.fillStyle = FUR; g.beginPath(); g.arc(0, -4.4, 5.3, 0, Math.PI * 2); g.fill();
+  if (!back) {
+    g.fillStyle = FUR_L; g.beginPath(); g.ellipse(side, -2.4, 2.9, 2, 0, 0, Math.PI * 2); g.fill();
+    const blink = Math.floor(o.t / 7) % 40 === 0;
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.ellipse(-1.9 + side, -5.2, 1.3, blink ? 0.3 : 1.5, 0, 0, Math.PI * 2);
+    g.ellipse(1.9 + side, -5.2, 1.3, blink ? 0.3 : 1.5, 0, 0, Math.PI * 2); g.fill();
+    if (!blink) {
+      g.fillStyle = '#10163a';
+      g.beginPath(); g.arc(-1.7 + side * 1.3, -5, 0.8, 0, Math.PI * 2); g.arc(2.1 + side * 1.3, -5, 0.8, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = '#ff6f9f'; g.beginPath(); g.arc(side * 1.2, -3.2, 0.6, 0, Math.PI * 2); g.fill();
+    if (chomp) {
+      g.fillStyle = '#5a0f2a'; g.beginPath(); g.ellipse(side * 1.2, -1.6, 1.3, 1.1, 0, 0, Math.PI * 2); g.fill();
+    } else {
+      g.strokeStyle = '#1b2a6b'; g.lineWidth = 0.5;
+      g.beginPath(); g.moveTo(side * 1.2 - 1.1, -2.1); g.quadraticCurveTo(side * 1.2 - 0.5, -1.4, side * 1.2, -2.3);
+      g.quadraticCurveTo(side * 1.2 + 0.5, -1.4, side * 1.2 + 1.1, -2.1); g.stroke();
+    }
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 0.35;
+    g.beginPath();
+    g.moveTo(-2.4 + side, -2.6); g.lineTo(-5.6, -3.2); g.moveTo(-2.4 + side, -2); g.lineTo(-5.6, -1.6);
+    g.moveTo(2.4 + side, -2.6); g.lineTo(5.8, -3.2); g.moveTo(2.4 + side, -2); g.lineTo(5.8, -1.6);
+    g.stroke();
+  }
+  g.restore();
+}
+function drawPac() {
+  const spin = state === 'dying' ? Math.min(1, 1 - stateTimer / 110) : null;
+  if (spin !== null && spin >= 1) return;
+  drawCat(ctx, pac.x, pac.y, {face: pac.face, moving: pac.moving && state === 'play', t: tick, spin});
+}
+function drawGhost(g) {
+  const x = g.x, y = g.y + (g.state === 'house' ? Math.sin(tick * 0.15 + g.i) * 1.5 : 0);
+  if (g.state === 'eaten') { emoji('👀', x, y, 9); return; }
+  if (g.stun) {
+    const blink = stunTimer < 90 && Math.floor(tick / 8) % 2 === 0;
+    ctx.save(); ctx.globalAlpha = blink ? 0.45 : 0.85;
+    ctx.fillStyle = '#8a8fa8';
+    ctx.beginPath(); ctx.arc(x, y - 1, 7, Math.PI, 0); ctx.lineTo(x + 7, y + 7); ctx.lineTo(x - 7, y + 7); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    emoji('😵‍💫', x, y, 9);
+    const a = tick * 0.15;
+    for (let i = 0; i < 3; i++) emoji('⭐', x + Math.cos(a + i * 2.1) * 7, y - 10 + Math.sin(a + i * 2.1) * 2, 5);
+    return;
+  }
+  let color = g.def.color, face = g.def.emo;
+  if (g.fright) {
+    const blink = frightTimer < 120 && Math.floor(tick / 10) % 2 === 0;
+    color = blink ? '#f4f6ff' : '#2f4bff'; face = '😵';
+  }
+  ghostBody(ctx, x, y, color, Math.floor(tick / 8) % 2 ? 1 : 0);
+  emoji(face, x, y, 9);
+}
+function draw() {
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  ctx.fillStyle = '#05070f'; ctx.fillRect(0, 0, W, H);
+  drawMaze();
+  if (bonus) {
+    const blink = bonus.t < 120 && Math.floor(tick / 8) % 2 === 0;
+    if (!blink) emoji(bonus.emo, bonus.c*T+T/2, bonus.r*T+T/2, 12);
+  }
+  drawPac();
+  if (!(state === 'dying' && stateTimer < 80) && state !== 'clear') ghosts.forEach(drawGhost);
+  ctx.font = 'bold 7px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  floats.forEach(f => {
+    ctx.globalAlpha = Math.min(1, f.t / 25);
+    ctx.fillStyle = '#000'; ctx.fillText(f.text, f.x + 0.6, f.y + 0.6);
+    ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+  });
+  ctx.globalAlpha = 1;
+  drawVillainFx();
+  if (stunTimer > 0 && state === 'play') {
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; rrect(ctx, W / 2 - 52, 3, 104, 14, 6); ctx.fill();
+    ctx.fillStyle = '#7cffb2'; ctx.font = 'bold 8px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`👨‍🏫 기절 ${Math.ceil(stunTimer / 60)}초 남음`, W / 2, 10.5);
+  }
+}
+function drawVillainFx() {
+  if (!villain || state === 'title' || state === 'over') { if (stage.style.transform) stage.style.transform = ''; if (cv.style.filter) cv.style.filter = ''; return; }
+  const k = villain.key;
+  const wantBlur = k === 'sleep' ? 'blur(0.8px)' : '';
+  if (cv.style.filter !== wantBlur) cv.style.filter = wantBlur;
+  if (k === 'leg' && state === 'play') {
+    const a = 3 + level * 2;
+    const dx = Math.sin(tick * 1.7) * a * 0.6 + (Math.random() - 0.5) * a * 0.5;
+    const dy = Math.sin(tick * 2.3) * a + (Math.random() - 0.5) * a * 0.4;
+    stage.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${(Math.sin(tick * 0.9) * (0.6 + level * 0.3)).toFixed(2)}deg)`;
+  } else if (stage.style.transform) stage.style.transform = '';
+  if (k === 'sleep') {
+    const cyc = (tick % 150) / 150;
+    const close = cyc < 0.75 ? Math.sin((cyc / 0.75) * Math.PI / 2) : 1 - (cyc - 0.75) / 0.25;
+    const p = 0.25 + close * 0.53;
+    const lid = (H / 2) * p;
+    ctx.save();
+    ctx.fillStyle = 'rgba(8,6,20,0.28)'; ctx.fillRect(0, 0, W, H);
+    const grd = (y0, y1) => { const gg = ctx.createLinearGradient(0, y0, 0, y1); gg.addColorStop(0, 'rgba(18,10,30,0.93)'); gg.addColorStop(1, 'rgba(18,10,30,0.78)'); return gg; };
+    ctx.fillStyle = grd(0, lid);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, lid + 16);
+    ctx.quadraticCurveTo(W / 2, lid - 30, 0, lid + 16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = grd(H, H - lid);
+    ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W, H); ctx.lineTo(W, H - lid - 16);
+    ctx.quadraticCurveTo(W / 2, H - lid + 30, 0, H - lid - 16); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    for (let i = 1; i < 12; i++) {
+      const x = (W / 12) * i, t = x / W;
+      const yy = (1 - t) * (1 - t) * (lid + 16) + 2 * (1 - t) * t * (lid - 30) + t * t * (lid + 16);
+      ctx.beginPath(); ctx.moveTo(x, yy - 1); ctx.lineTo(x + (t - 0.5) * 6, yy + 6); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = '#c9b6ff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Z z z', pac.x + 12, pac.y - 16 - (tick % 60) / 6);
+  }
+  if (k === 'chat') {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    bubbles.forEach(b => {
+      ctx.font = 'bold 8px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+      const w = ctx.measureText(b.text).width + 14, h = 18;
+      ctx.fillStyle = 'rgba(255,255,255,.97)';
+      rrect(ctx, b.x - w / 2, b.y - h / 2, w, h, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(b.x - 4, b.y + h / 2 - 1); ctx.lineTo(b.x - 8, b.y + h / 2 + 5); ctx.lineTo(b.x + 2, b.y + h / 2 - 1); ctx.fill();
+      ctx.fillStyle = '#1a1f3d'; ctx.fillText(b.text, b.x, b.y + 0.5);
+    });
+  }
+  if (k === 'click') {
+    ctx.fillStyle = 'rgba(255,210,63,.9)'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    if (Math.floor(tick / 15) % 2) ctx.fillText('⇄ 방향 반전!', W / 2, 12);
+  }
+}
+
+// ===== 히어로 장면 · 캐릭터 카드 =====
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawHero() {
+  const SW = 360, SH = 140;
+  const g = hctx;
+  g.setTransform(heroCv.width / SW, 0, 0, heroCv.height / SH, 0, 0);
+  g.clearRect(0, 0, SW, SH);
+  g.save();
+  g.strokeStyle = '#6f7bff'; g.lineWidth = 1.6; g.shadowColor = '#6f7bff'; g.shadowBlur = 8;
+  g.fillStyle = '#10163a';
+  const blocks = [[-20, 10, 120, 26], [116, 10, 128, 26], [260, 10, 120, 26], [-20, 104, 90, 26], [86, 104, 188, 26], [290, 104, 90, 26]];
+  blocks.forEach(([x, y, w, h]) => { rrect(g, x, y, w, h, 7); g.fill(); g.stroke(); });
+  g.restore();
+  const t = reduceMotion ? 140 : tick;
+  const span = SW + 120;
+  const catX = ((t * 0.75) % span) - 60;
+  g.font = 'bold 11px "Times New Roman","Noto Sans KR",serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < 16; i++) {
+    const x = 12 + i * 22.5;
+    if (x > catX + 6 || catX > SW + 40) {
+      g.fillStyle = '#ffd23f'; g.shadowColor = 'rgba(255,210,63,.6)'; g.shadowBlur = 6;
+      g.fillText(GLYPHS[(i * 3) % GLYPHS.length], x, 70);
+      g.shadowBlur = 0;
+    }
+  }
+  emojiOn(g, '📚', 336, 70, 14);
+  GDEF.forEach((d, i) => {
+    const gx = catX - 42 - i * 28;
+    const gy = 70 + Math.sin(t * 0.12 + i) * 1.5;
+    g.save(); g.translate(gx, gy); g.scale(1.5, 1.5);
+    ghostBody(g, 0, 0, d.color, Math.floor(t / 8) % 2 ? 1 : 0);
+    emojiOn(g, d.emo, 0, 0, 9);
+    g.restore();
+  });
+  g.save(); g.translate(catX, 70); g.scale(1.9, 1.9);
+  drawCat(g, 0, 0, {face:R, moving:true, t});
+  g.restore();
+}
+function drawCards() {
+  cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.clearRect(0, 0, catCard.width, catCard.height);
+  cctx.setTransform(catCard.width / 24, 0, 0, catCard.height / 24, 0, 0);
+  drawCat(cctx, 12, 13, {face: D, moving: !reduceMotion, t: tick});
+  if (state === 'title' || state === 'over') {
+    pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, prev.width, prev.height);
+    pctx.setTransform(prev.width / 24, 0, 0, prev.height / 24, 0, 0);
+    drawCat(pctx, 12, 13, {face: D, moving: true, t: tick});
+  }
+}
+
+// ===== HUD · 기록 =====
+let lastHud = '';
+function updateHUD() {
+  const v = hosuIndex();
+  const cb = $('chanceBtn'), can = level === MATH_LEVEL && !chanceUsed && state !== 'title';
+  cb.style.opacity = can ? '1' : '0.45';
+  const label = chanceUsed && level >= MATH_LEVEL ? '👨‍🏫 사용함' : '👨‍🏫 찬스';
+  if (cb.textContent !== label) cb.textContent = label;
+  const key = [score, best, level, lives, v, state === 'title', cleared].join('|');
+  if (key === lastHud) return;
+  lastHud = key;
+  $('score').textContent = score.toLocaleString();
+  $('best').textContent = Math.max(best, score).toLocaleString();
+  $('bestBig').textContent = Math.max(best, score).toLocaleString();
+  $('lvl').textContent = LEVELS[level].short;
+  $('lvlk').textContent = state === 'title' ? '교시' : (cleared ? '완주!' : `다음까지 ${Math.max(0, LEVEL_SCORE * (level + 1) - score)}`);
+  $('lives').textContent = lives > 0 ? '❤️'.repeat(lives) : '💔';
+  if (state === 'title') { $('hidx').textContent = '?'; $('hgrade').textContent = '판독 대기'; $('hgrade').style.color = ''; $('hbar').style.width = '50%'; return; }
+  const gr = gradeOf(v);
+  $('hidx').textContent = v; $('hgrade').textContent = gr.g; $('hgrade').style.color = gr.color;
+  $('hbar').style.width = (100 - v) + '%';
+}
+function renderHistory() {
+  const ul = $('hist');
+  ul.innerHTML = '';
+  if (!history.length) {
+    const li = document.createElement('div'); li.className = 'empty';
+    li.textContent = '아직 판독 기록이 없어요. 첫 판독을 받아 보세요!';
+    ul.appendChild(li); return;
+  }
+  history.forEach(h => {
+    const gr = GRADES.find(x => x.g === h.g) || GRADES[2];
+    const li = document.createElement('li');
+    const a = document.createElement('span'); a.className = 'g'; a.style.color = gr.color; a.textContent = String(h.g);
+    const b = document.createElement('span'); b.className = 'd'; b.textContent = `지수 ${Number(h.v) || 0} · ${String(h.d || '')}`;
+    const c = document.createElement('span'); c.className = 's'; c.textContent = `${(Number(h.s) || 0).toLocaleString()}점`;
+    li.append(a, b, c); ul.appendChild(li);
+  });
+}
+
+// ===== 소개 섹션 채우기 =====
+$('ghostList').innerHTML = GDEF.map(d => `
+  <article class="ghost" style="color:${d.color}">
+    <div class="blob" style="background:${d.color}">${d.emo}</div>
+    <div><h3 style="color:#fff">${d.name}</h3><div class="trait">${d.trait}</div><q>잡히면: ${d.msg}</q></div>
+  </article>`).join('');
+$('villainList').innerHTML = Object.entries(VILLAINS).map(([k, v]) => `
+  <article class="vcard"><div class="ve">${v.emo}</div><h3>${v.short} 빌런</h3><p>${VILLAIN_INFO[k]}</p></article>`).join('');
+$('schedBody').innerHTML = LEVELS.map((lv, i) => `
+  <tr><td class="when">${lv.short}</td><td>${lv.sub}</td><td class="vs">${VILLAIN_PLAN[i].map(p => `<span class="chip">${VILLAINS[p.v].emo} ${VILLAINS[p.v].short} <small>${p.at}점</small></span>`).join('')}${i === MATH_LEVEL ? '<span class="chip" style="background:#0f3a2c;border-color:#2b8a64">👨‍🏫 찬스 1회</span>' : ''}</td></tr>`).join('');
+let lo = 0;
+$('gradeList').innerHTML = GRADES.map(g => { const s = `
+  <div class="grow" style="border-left-color:${g.color}"><b style="color:${g.color}">${g.g}</b><span class="rng">지수 ${lo}~${g.max}</span><p>${g.d}</p></div>`; lo = g.max + 1; return s; }).join('');
+$('tip').innerHTML = TIPS[Math.floor(Math.random() * TIPS.length)];
+renderHistory();
+
+// ===== 입력 =====
+const KEYS = {ArrowUp:U, ArrowDown:D, ArrowLeft:L, ArrowRight:R, KeyW:U, KeyS:D, KeyA:L, KeyD:R};
+function setDir(d) {
+  if (!pac) return;
+  if (villain && villain.key === 'click') d = d === U ? D : d === D ? U : d === L ? R : L;
+  pac.next = d;
+}
+function focusGame() {
+  try { stage.focus({preventScroll:true}); } catch (e) {}
+}
+const isActive = () => !(state === 'title' || state === 'over');
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const onControl = tag === 'A' || tag === 'BUTTON';
+  const d = KEYS[e.code] || KEYS[e.key];
+  if (!isActive()) {
+    if ((e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && !onControl && gameInView()) {
+      e.preventDefault(); startGame();
+    }
+    return;
+  }
+  if (d) { e.preventDefault(); ensureAudio(); setDir(d); return; }
+  if (e.code === 'Space') { e.preventDefault(); if (state === 'play') useChance(); else if (state === 'paused') togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); togglePause(); }
+  if (e.code === 'Enter' && !onControl) e.preventDefault();
+});
+stage.addEventListener('pointerdown', focusGame);
+let ts = null;
+stage.addEventListener('touchstart', e => { const t = e.touches[0]; ts = {x:t.clientX, y:t.clientY}; ensureAudio(); }, {passive:true});
+stage.addEventListener('touchmove', e => {
+  if (!ts || !isActive()) return;
+  e.preventDefault();
+  const t = e.touches[0], dx = t.clientX - ts.x, dy = t.clientY - ts.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 18) {
+    setDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? R : L) : (dy > 0 ? D : U));
+    ts = {x:t.clientX, y:t.clientY};
+  }
+}, {passive:false});
+stage.addEventListener('touchend', () => { ts = null; });
+document.querySelectorAll('.pad button').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); setDir(DIRMAP[b.dataset.d]); });
+});
+$('chanceBtn').addEventListener('click', () => { useChance(); focusGame(); });
+$('pauseBtn').addEventListener('click', () => { togglePause(); focusGame(); });
+$('muteBtn').addEventListener('click', () => {
+  muted = !muted; $('muteBtn').textContent = muted ? '🔇 음소거' : '🔊 소리'; ensureAudio(); focusGame();
+});
+$('startBtn').addEventListener('click', startGame);
+$('againBtn').addEventListener('click', startGame);
+$('heroPlay').addEventListener('click', () => { setTimeout(() => { try { $('startBtn').focus({preventScroll:true}); } catch (e) {} }, 500); });
+$('copyBtn').addEventListener('click', async () => {
+  const text = window.__lastResult || '';
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+      ta.select(); ok = document.execCommand('copy'); ta.remove();
+    } catch (e2) {}
+  }
+  $('copyBtn').textContent = ok ? '복사 완료!' : '복사 실패';
+  setTimeout(() => { $('copyBtn').textContent = '결과 복사'; }, 1500);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (!en.isIntersecting && state === 'play') togglePause(); });
+}, {threshold:0.25});
+io.observe(stage);
+
+// ===== 루프 =====
+loadGrid(); resetPositions();
+let last = performance.now(), accT = 0;
+const STEP = 1000 / 60;
+function frame(now) {
+  accT += Math.min(now - last, 100); last = now;
+  while (accT >= STEP) { update(); accT -= STEP; }
+  draw(); drawHero(); drawCards(); updateHUD();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
